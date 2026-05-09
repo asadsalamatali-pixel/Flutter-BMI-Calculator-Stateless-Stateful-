@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: BMIPage(),
+    );
+  }
+}
+
+class BMIPage extends StatefulWidget {
+  @override
+  _BMIPageState createState() => _BMIPageState();
+}
+
+class _BMIPageState extends State<BMIPage> {
+  bool isMale = true;
+  double height = 158;
+  int weight = 60;
+  int age = 20;
+  String result = "";
+
+  String calculateBMI() {
+    double h = height / 100;
+    double bmi = weight / (h * h);
+    return bmi.toStringAsFixed(1);
+  }
+
+  void calculate() {
+    String bmi = calculateBMI();
+    setState(() {
+      result = "Your BMI: $bmi";
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Color(0xFF0A0E21),
+      appBar: AppBar(
+        backgroundColor: Color(0xFF0A0E21),
+        title: Text("BMI CALCULATOR"),
+      ),
+      body: Column(
+        children: [
+          Row(
+            children: [
+              genderCard("MALE", isMale, () {
+                setState(() => isMale = true);
+              }),
+              genderCard("FEMALE", !isMale, () {
+                setState(() => isMale = false);
+              }),
+            ],
+          ),
+          Container(
+            margin: EdgeInsets.all(10),
+            padding: EdgeInsets.all(20),
+            decoration: boxStyle(),
+            child: Column(
+              children: [
+                Text("HEIGHT", style: TextStyle(color: Colors.white70)),
+                Text("${height.toInt()} CM",
+                    style: TextStyle(fontSize: 40, color: Colors.white)),
+                Slider(
+                  value: height,
+                  min: 100,
+                  max: 220,
+                  activeColor: Colors.pink,
+                  onChanged: (val) {
+                    setState(() => height = val);
+                  },
+                )
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              valueCard("WEIGHT", weight, () {
+                setState(() => weight++);
+              }, () {
+                setState(() => weight--);
+              }),
+              valueCard("AGE", age, () {
+                setState(() => age++);
+              }, () {
+                setState(() => age--);
+              }),
+            ],
+          ),
+          Text(result,
+              style: TextStyle(color: Colors.white, fontSize: 22)),
+          Spacer(),
+          GestureDetector(
+            onTap: calculate,
+            child: Container(
+              width: double.infinity,
+              height: 70,
+              color: Colors.pink,
+              child: Center(
+                child: Text("Check Your BMI",
+                    style: TextStyle(fontSize: 20, color: Colors.white)),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget genderCard(String text, bool selected, Function onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => onTap(),
+        child: Container(
+          margin: EdgeInsets.all(10),
+          padding: EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: selected ? Colors.blueGrey : Color(0xFF1D1E33),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            children: [
+              Icon(Icons.person, size: 50, color: Colors.white),
+              SizedBox(height: 10),
+              Text(text, style: TextStyle(color: Colors.white)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget valueCard(String label, int value, Function plus, Function minus) {
+    return Expanded(
+      child: Container(
+        margin: EdgeInsets.all(10),
+        padding: EdgeInsets.all(20),
+        decoration: boxStyle(),
+        child: Column(
+          children: [
+            Text(label, style: TextStyle(color: Colors.white70)),
+            Text("$value",
+                style: TextStyle(fontSize: 40, color: Colors.white)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FloatingActionButton(
+                  heroTag: "$label-",
+                  mini: true,
+                  onPressed: () => minus(),
+                  child: Icon(Icons.remove),
+                ),
+                SizedBox(width: 10),
+                FloatingActionButton(
+                  heroTag: "$label+",
+                  mini: true,
+                  onPressed: () => plus(),
+                  child: Icon(Icons.add),
+                ),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  BoxDecoration boxStyle() {
+    return BoxDecoration(
+      color: Color(0xFF1D1E33),
+      borderRadius: BorderRadius.circular(10),
+    );
+  }
+}
